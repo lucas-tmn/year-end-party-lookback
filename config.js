@@ -40,5 +40,5 @@ window.CONFIG = {
   musicVolume: 0.7,
 
   closingTitle: "Thank you!",
-  closingText: "We are One Ashley"   // chữ "Ashley" tự đổi chữ A thành logo
+  closingText: "We are One Ashley"
 };

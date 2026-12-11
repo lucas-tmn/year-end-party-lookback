@@ -73,7 +73,7 @@
   $("#t").textContent = C.title;
   $("#s").textContent = C.subtitle;
   $("#endtext h1").textContent = C.closingTitle;
-  $("#endtext p").innerHTML = String(C.closingText).replace(/Ashley/g, `<span class="aw"><img src="${C.brand.logo}" alt="A">shley</span>`);
+  $("#endtext p").textContent = C.closingText;
   $("#wlogoimg").src = C.brand.logo;
   $("#wtitle").textContent = C.title;
   $("#wname").textContent = (C.brand.title && C.brand.title[0]) || "ASHLEY";
