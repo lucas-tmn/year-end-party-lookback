@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Year End Party - Look Back</title>
+<title>Year End Gala 2026</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- Lớp thương hiệu cố định (nằm dưới ảnh) -->
-<div id="brand">
+<div id="brand" class="lbg">
   <div class="blob b1"></div>
   <div class="blob b2"></div>
   <div id="bigtext"></div>
@@ -26,7 +26,13 @@
 <div id="chapter"></div>
 <div id="paused">❚❚</div>
 
-<div id="end">
+<!-- Màn hình chờ (sau khi admin bấm Hoàn tất): bấm logo để bắt đầu chiếu -->
+<div id="wait" class="lbg">
+  <div class="whead"><button id="wlogo" aria-label="Bắt đầu chiếu"><img id="wlogoimg" alt="Ashley"></button><span id="wname">ASHLEY</span></div>
+  <h1 id="wtitle"></h1>
+</div>
+
+<div id="end" class="lbg">
   <div id="mosaic"></div>
   <div id="endtext"><h1></h1><p></p></div>
 </div>
@@ -44,19 +50,19 @@
   <small id="fxmsg"></small>
 </div>
 
-<div id="start">
+<div id="start" class="lbg">
   <div class="box">
     <h1 id="t"></h1>
     <p id="s"></p>
-    <button id="go">Bắt đầu</button>
+    <button id="go">Hoàn tất</button>
     <small id="photoinfo" style="margin-top:1.4em"></small>
-    <small>Space: tạm dừng · ← / →: chuyển ảnh · F: toàn màn hình · M: nhạc · R: chiếu lại · T: thử hiệu ứng · I: nhập ảnh</small>
+    <small>Màn hình này chỉ dành cho admin. Bấm Hoàn tất để sang màn hình chờ, rồi bấm logo Ashley để chiếu.<br>Space: tạm dừng · ← / →: chuyển ảnh · F: toàn màn hình · M: nhạc · R: chiếu lại · T: thử hiệu ứng · I: nhập ảnh</small>
   </div>
 </div>
 
 <button id="setupbtn" title="Phím I">⚙ Nhập ảnh</button>
 
-<!-- Bảng nhập ảnh: chỉ dùng TRƯỚC khi chiếu, tự ẩn hẳn khi bấm Bắt đầu -->
+<!-- Bảng nhập ảnh: chỉ dùng TRƯỚC khi chiếu, tự ẩn hẳn khi bấm Hoàn tất -->
 <div id="setup" class="hidden">
   <div class="sbox">
     <div class="shead"><h2>Nhập ảnh</h2><button id="sclose" class="ghost">Xong ✕</button></div>

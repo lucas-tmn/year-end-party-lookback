@@ -1,6 +1,6 @@
 // Chỉnh các thông số của slideshow tại đây. Không cần sửa app.js.
 window.CONFIG = {
-  title: "Year End Party 2026",
+  title: "Year End Gala 2026",
   subtitle: "Look back",
 
   // ---- Nhịp chiếu ----
@@ -23,11 +23,11 @@ window.CONFIG = {
   // ---- Thương hiệu (cố định trong suốt buổi chiếu) ----
   brand: {
     logo: "assets/logo.svg",   // logo Ashley (tam giác cam, vector)
-    title: ["ASHLEY", "Year End Party 2026"],   // dòng chữ cạnh logo
+    title: ["ASHLEY", "Year End Gala 2026"],   // dòng chữ cạnh logo
     slogan: "Next Level",
-    color1: "#0b1530",         // màu nền (đậm)
-    color2: "#17316b",         // màu nền (sáng hơn)
-    accent: "#f2b84b",         // màu nhấn: viền sáng của hiệu ứng, slogan
+    color1: "#0b0a09",         // màu nền (đầu gradient, cùng tông luckydraw)
+    color2: "#060608",         // màu nền (cuối gradient)
+    accent: "#ff8a3d",         // màu nhấn: viền sáng của hiệu ứng, slogan
     ship: "#ff7a1a"            // màu phi thuyền (cam)
   },
 
@@ -39,6 +39,6 @@ window.CONFIG = {
   music: "",
   musicVolume: 0.7,
 
-  closingTitle: "Cảm ơn mọi người",
-  closingText: "Hẹn gặp lại năm sau"
+  closingTitle: "Thank you!",
+  closingText: "We are One Ashley"   // chữ "Ashley" tự đổi chữ A thành logo
 };

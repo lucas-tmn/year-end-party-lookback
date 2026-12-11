@@ -7,7 +7,8 @@
   const ctx = cv.getContext("2d");
   const slogan = document.getElementById("slogan");
 
-  const cfg = { n: 30, accent: "#f2b84b", ship: "#ff7a1a", sprite: "assets/ship.png", shipWidth: 1.12 };
+  // k = hệ số thu nhỏ chung của tàu, lửa đuôi và các vệt khói (0.7 = 70% kích thước trước đó)
+  const cfg = { n: 30, accent: "#ff8a3d", ship: "#ff7a1a", sprite: "assets/ship.png", shipWidth: 1.12, k: 0.7 };
   let W = 0, H = 0, U = 0, dpr = 1;
   let s = 0, boost = 0, thrust = 0.3, reached = false, ringT = -1, arrive = 0;
   let last = performance.now(), clock = 0, emitAcc = 0;
@@ -52,7 +53,7 @@
   addEventListener("resize", layout);
 
   const geo = () => {
-    const SW = U * cfg.shipWidth, SH = SW / SPR.ratio;
+    const SW = U * cfg.shipWidth * cfg.k, SH = SW / SPR.ratio;
     return { SW, SH, y: H - U * 0.66, startX: W * 0.07, goalX: W * 0.745, R: U * 0.2 };
   };
 
@@ -79,7 +80,7 @@
 
   // một đường đứt khúc: bắt đầu tại (x0,y), kéo về bên trái; các đoạn chạy ra xa tàu theo `phase`
   function drawLane(L, x0, y, phase, lenK, alphaK) {
-    const unit = U;
+    const unit = U * cfg.k;
     const pat = L.pat.map((v) => v * unit * 0.5);
     const total = pat.reduce((a, b) => a + b, 0);
     const len = L.len * unit * lenK;
@@ -112,7 +113,7 @@
     thrust += (0.3 + 0.7 * boost - thrust) * Math.min(1, dt * 7);
     arrive += ((reached ? 1 : 0) - arrive) * Math.min(1, dt * 3);
     const calm = 1 - 0.75 * arrive;          // tới đích: tàu lướt chậm lại, đường đứt khúc thưa dần
-    phase += (U * (0.9 + 7.5 * thrust * thrust) * calm) * dt;
+    phase += (U * cfg.k * (0.9 + 7.5 * thrust * thrust) * calm) * dt;
 
     const noseX = g.startX + s * (g.goalX - g.startX);
     const left = noseX - g.SW;
@@ -163,8 +164,8 @@
       const t = SPR.tips[(Math.random() * SPR.tips.length) | 0];
       embers.push({
         x: left + t[0] * g.SW, y: cy + (t[1] - SPR.noseY) * g.SH + rnd(-3, 3),
-        vx: -(U * (0.9 + 3.2 * thrust)) * rnd(0.6, 1.3), vy: rnd(-8, 8),
-        age: 0, life: rnd(0.35, 0.8), size: U * 0.035 * rnd(0.7, 1.5)
+        vx: -(U * cfg.k * (0.9 + 3.2 * thrust)) * rnd(0.6, 1.3), vy: rnd(-8, 8) * cfg.k,
+        age: 0, life: rnd(0.35, 0.8), size: U * cfg.k * 0.035 * rnd(0.7, 1.5)
       });
     }
     ctx.globalCompositeOperation = "lighter";
@@ -213,7 +214,7 @@
         ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(gx, gy, rad, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalCompositeOperation = "source-over";
-      ctx.shadowColor = `rgba(${sh[0]},${sh[1]},${sh[2]},.45)`; ctx.shadowBlur = U * 0.14;
+      ctx.shadowColor = `rgba(${sh[0]},${sh[1]},${sh[2]},.45)`; ctx.shadowBlur = U * cfg.k * 0.14;
       ctx.drawImage(img, -g.SW, -SPR.noseY * g.SH, g.SW, g.SH);
       ctx.restore();
     }

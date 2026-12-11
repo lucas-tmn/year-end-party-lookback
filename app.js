@@ -4,14 +4,14 @@
   // ===================== Config =====================
   const U = window.CONFIG || {};
   const C = {
-    title: "Year End Party", subtitle: "Look back",
+    title: "Year End Gala 2026", subtitle: "Look back",
     secondsPerPhoto: 2, transitionMs: 700, zoom: 1.05, shuffle: false,
     transitions: null, transitionOrder: "cycle", perPhoto: {},
     chapters: {}, music: "", musicVolume: 0.7,
-    closingTitle: "Cảm ơn mọi người", closingText: "",
+    closingTitle: "Thank you!", closingText: "We are One Ashley",
     ...U,
     frame: { x: 0.07, top: 0.12, bottom: 0.12, radius: 18, ...(U.frame || {}) },
-    brand: { logo: "assets/logo.svg", title: ["ASHLEY", "Year End Party 2026"], slogan: "Next Level", color1: "#0b1530", color2: "#17316b", accent: "#f2b84b", ship: "#ff7a1a", ...(U.brand || {}) }
+    brand: { logo: "assets/logo.svg", title: ["ASHLEY", "Year End Gala 2026"], slogan: "Next Level", color1: "#0b0a09", color2: "#060608", accent: "#ff8a3d", ship: "#ff7a1a", ...(U.brand || {}) }
   };
 
   const EFFECTS = window.EFFECTS || [];
@@ -73,7 +73,10 @@
   $("#t").textContent = C.title;
   $("#s").textContent = C.subtitle;
   $("#endtext h1").textContent = C.closingTitle;
-  $("#endtext p").textContent = C.closingText;
+  $("#endtext p").innerHTML = String(C.closingText).replace(/Ashley/g, `<span class="aw"><img src="${C.brand.logo}" alt="A">shley</span>`);
+  $("#wlogoimg").src = C.brand.logo;
+  $("#wtitle").textContent = C.title;
+  $("#wname").textContent = (C.brand.title && C.brand.title[0]) || "ASHLEY";
 
   function fail(msg) {
     $("#s").textContent = msg;
@@ -84,7 +87,7 @@
 
   const hex3 = (h) => {
     const m = /^#?([0-9a-f]{6})$/i.exec(h || "");
-    const n = m ? parseInt(m[1], 16) : 0xf2b84b;
+    const n = m ? parseInt(m[1], 16) : 0xff8a3d;
     return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   };
   const ACCENT = hex3(C.brand.accent);
@@ -449,22 +452,40 @@ float easeIO(float t){ return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2
   };
   async function keepAwake() { try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (e) {} }
 
-  async function start() {
-    if (running || !N) return;
-    running = true;
-    document.body.classList.add("playing");   // ẩn hẳn nút/bảng nhập ảnh khỏi màn hình chiếu
+  // Hai bước: (1) admin bấm "Hoàn tất" -> màn hình chờ; (2) bấm logo Ashley -> bắt đầu chiếu.
+  let live = false;
+  const enterFullscreen = () => {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  };
+  function goLive() {
+    if (live || !N) return;
+    live = true;
+    document.body.classList.add("live", "standby");   // ẩn hẳn nút/bảng nhập ảnh khỏi màn hình chính
     if (window.PhotoImport) PhotoImport.close();
+    enterFullscreen();
+    startEl.classList.add("hide");
+  }
+  async function start() {
+    if (!live || running || !N) return;
+    running = true;
+    document.body.classList.remove("standby");
+    document.body.classList.add("playing");
+    $("#wait").classList.add("hide");
     setupAudio();
     if (audio) audio.play().then(() => fadeAudio(C.musicVolume, 1500)).catch(() => {});
     keepAwake();
-    toggleFullscreen();
-    startEl.classList.add("hide");
+    enterFullscreen();
     startTransition(0, "crossfade");
   }
 
-  $("#go").addEventListener("click", start);
+  $("#go").addEventListener("click", goLive);
+  $("#wlogo").addEventListener("click", start);
   document.addEventListener("keydown", (e) => {
-    if (!running) { if (e.key === "Enter") start(); return; }
+    if (!running) {
+      if (e.key === "Enter") { if (!live) goLive(); else start(); }
+      else if (live && e.key === " ") { e.preventDefault(); start(); }
+      return;
+    }
     switch (e.key) {
       case " ": e.preventDefault(); togglePause(); break;
       case "ArrowRight": case "PageDown": navigate(1); break;
@@ -539,8 +560,8 @@ float easeIO(float t){ return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2
   if (window.PhotoImport) {
     PhotoImport.init({
       secondsPerPhoto: C.secondsPerPhoto,
-      isRunning: () => running,
-      onChange: (items) => { if (running) return; if (items) setPhotos(items, "import"); else setPhotos(defaultSet.list, defaultSet.kind); }
+      isRunning: () => running || live,
+      onChange: (items) => { if (running || live) return; if (items) setPhotos(items, "import"); else setPhotos(defaultSet.list, defaultSet.kind); }
     });
   }
 
