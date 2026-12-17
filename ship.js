@@ -54,7 +54,7 @@
 
   const geo = () => {
     const SW = U * cfg.shipWidth * cfg.k, SH = SW / SPR.ratio;
-    return { SW, SH, y: H - U * 0.66, startX: W * 0.07, goalX: W * 0.745, R: U * 0.2 };
+    return { SW, SH, y: H - U * 0.66, startX: W * 0.07, goalX: W * 0.70, R: U * 0.2 };
   };
 
   function doBurst() {

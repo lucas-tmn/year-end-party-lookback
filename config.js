@@ -24,7 +24,7 @@ window.CONFIG = {
   brand: {
     logo: "assets/logo.svg",   // logo Ashley (tam giác cam, vector)
     title: ["ASHLEY", "Year End Gala 2026"],   // dòng chữ cạnh logo
-    slogan: "Next Level",
+    slogan: "Next Level 2027",
     color1: "#0b0a09",         // màu nền (đầu gradient, cùng tông luckydraw)
     color2: "#060608",         // màu nền (cuối gradient)
     accent: "#ff8a3d",         // màu nhấn: viền sáng của hiệu ứng, slogan

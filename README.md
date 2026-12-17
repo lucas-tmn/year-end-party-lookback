@@ -1,7 +1,7 @@
 # Year End Gala 2026 - Look Back
 
 Slideshow ảnh chạy trên trình duyệt, không cần internet. Chuyển ảnh bằng WebGL (15 hiệu ứng),
-nền thương hiệu Ashley cố định (cùng tông cam - đen với app luckydraw, font Montserrat nhúng sẵn), và phi thuyền cam bay dần tới đích "Next Level" theo từng ảnh.
+nền thương hiệu Ashley cố định (cùng tông cam - đen với app luckydraw, font Montserrat nhúng sẵn), và phi thuyền cam bay dần tới đích "Next Level 2027" theo từng ảnh.
 
 ## Cấu trúc
 
@@ -27,12 +27,12 @@ nền thương hiệu Ashley cố định (cùng tông cam - đen với app luck
 3. Nhấn **T** để mở bảng thử hiệu ứng: bấm ▶ để xem từng hiệu ứng, bỏ chọn cái không thích,
    bật "Chậm ×3" để xem kỹ, rồi **Copy config** và dán dòng `transitions: [...]` vào `config.js`.
 
-## Phi thuyền "Next Level"
+## Phi thuyền "Next Level 2027"
 
 Phi thuyền là hình thiết kế riêng (`assets/ship.png`, mũi hướng phải), bay ngang trên đường bay ở dưới cùng.
 Mỗi ảnh là một chấm; mỗi lần chuyển ảnh tàu bay tới chấm kế tiếp. Các đường đứt khúc phía sau tàu được vẽ bằng code:
 khi tàu lao tới chúng dài ra và các đoạn chạy ra sau nhanh hơn, khi giữ ảnh chúng ngắn lại và trôi chậm.
-Tới ảnh cuối, tàu vào cổng "Next Level", slogan bừng sáng, pháo hoa nổ ra và các đường đứt khúc thưa dần.
+Tới ảnh cuối, tàu vào cổng "Next Level 2027", slogan bừng sáng, pháo hoa nổ ra và các đường đứt khúc thưa dần.
 Chỉnh kích thước chung của tàu, lửa đuôi và các vệt khói bằng `k` trong `ship.js` (hiện 0.7), kích thước riêng của tàu bằng `shipWidth`, vị trí/màu/độ dài từng đường trong mảng `lanes`.
 
 ## Nhập ảnh thật (trước giờ chiếu ~20 phút)

@@ -11,7 +11,7 @@
     closingTitle: "Thank you!", closingText: "We are One Ashley",
     ...U,
     frame: { x: 0.07, top: 0.12, bottom: 0.12, radius: 18, ...(U.frame || {}) },
-    brand: { logo: "assets/logo.svg", title: ["ASHLEY", "Year End Gala 2026"], slogan: "Next Level", color1: "#0b0a09", color2: "#060608", accent: "#ff8a3d", ship: "#ff7a1a", ...(U.brand || {}) }
+    brand: { logo: "assets/logo.svg", title: ["ASHLEY", "Year End Gala 2026"], slogan: "Next Level 2027", color1: "#0b0a09", color2: "#060608", accent: "#ff8a3d", ship: "#ff7a1a", ...(U.brand || {}) }
   };
 
   const EFFECTS = window.EFFECTS || [];
