@@ -8,15 +8,15 @@
   const slogan = document.getElementById("slogan");
 
   // k = hệ số thu nhỏ chung của tàu, lửa đuôi và các vệt khói (0.7 = 70% kích thước trước đó)
-  const cfg = { n: 30, accent: "#ff8a3d", ship: "#ff7a1a", sprite: "assets/ship.png", shipWidth: 1.12, k: 0.7 };
-  let W = 0, H = 0, U = 0, dpr = 1;
+  const cfg = { n: 30, accent: "#ff8a3d", ship: "#ff7a1a", sprite: "assets/ship.png", shipWidth: 0.941, k: 0.7 };
+  let W = 0, H = 0, U = 0, dpr = 1, planetsDirty = true, blurOk = true;
   let s = 0, boost = 0, thrust = 0.3, reached = false, ringT = -1, arrive = 0;
   let last = performance.now(), clock = 0, emitAcc = 0;
   const embers = [], sparks = [];
 
   // ---- ảnh tàu ----
   // Toạ độ trong ảnh theo tỉ lệ 0..1: mũi tàu ở mép phải (x=1, y≈0.49); đầu ngọn lửa ở mép trái.
-  const SPR = { ratio: 900 / 586, noseY: 0.49, tips: [[0.19, 0.2], [0.02, 0.49], [0.175, 0.795]], glows: [[0.27, 0.2], [0.2, 0.49], [0.26, 0.795]] };
+  const SPR = { ratio: 756 / 586, noseY: 0.49, tips: [[0.226, 0.2], [0.024, 0.49], [0.208, 0.795]], glows: [[0.321, 0.2], [0.238, 0.49], [0.31, 0.795]] };
   const img = new Image();
   let imgOk = false;
   img.onload = () => { imgOk = true; if (img.naturalWidth) SPR.ratio = img.naturalWidth / img.naturalHeight; };
@@ -48,6 +48,7 @@
     cv.style.height = H + "px";
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
+    planetsDirty = true;
   }
   layout();
   addEventListener("resize", layout);
@@ -100,6 +101,89 @@
     ctx.setLineDash([]);
   }
 
+
+  // ---- hành tinh nền: vẽ phẳng 2D, làm mờ + giảm độ sáng để tàu nổi bật; dựng sẵn một lần vào canvas phụ ----
+  // x: tỉ lệ theo chiều rộng màn hình; dy: lệch so với đường bay (đơn vị U); r: bán kính (đơn vị U)
+  const PLANETS = [
+    { kind: "mercury", x: 0.115, dy: 0.42, r: 0.075 },
+    { kind: "earth",   x: 0.175, dy: -0.52, r: 0.17 },
+    { kind: "mars",    x: 0.265, dy: 0.40, r: 0.11 },
+    { kind: "venus",   x: 0.345, dy: -0.46, r: 0.15 },
+    { kind: "saturn",  x: 0.455, dy: 0.12, r: 0.25 },
+    { kind: "jupiter", x: 0.565, dy: -0.58, r: 0.29 },
+    { kind: "uranus",  x: 0.625, dy: 0.40, r: 0.16 },
+    { kind: "neptune", x: 0.675, dy: -0.40, r: 0.12 }
+  ];
+  const pc = document.createElement("canvas");
+
+  function stripes(c, x, y, r, cols, n, tilt) {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip();
+    c.translate(x, y); c.rotate(tilt);
+    for (let i = 0; i < n; i++) {
+      c.fillStyle = cols[i % cols.length];
+      const h = (2 * r) / n;
+      c.fillRect(-r * 1.2, -r + i * h, r * 2.4, h * (0.55 + 0.25 * ((i * 7) % 3) / 2));
+    }
+    c.restore();
+  }
+  function ring(c, x, y, r, rx, ry, col, lw, back) {
+    c.save(); c.translate(x, y); c.rotate(-0.38);
+    c.strokeStyle = col; c.lineWidth = lw;
+    c.beginPath(); c.ellipse(0, 0, rx, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI); c.stroke();
+    c.restore();
+  }
+  function planet(c, p, x, y, r) {
+    const disc = (col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
+    switch (p.kind) {
+      case "mercury": disc("#8a5a35"); c.fillStyle = "#6f4527"; c.beginPath(); c.arc(x - r * 0.25, y - r * 0.2, r * 0.28, 0, 7); c.fill(); break;
+      case "earth":
+        disc("#3f8fd0");
+        c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip(); c.fillStyle = "#4fa56a";
+        c.beginPath(); c.ellipse(x - r * 0.25, y - r * 0.2, r * 0.42, r * 0.3, 0.5, 0, 7); c.fill();
+        c.beginPath(); c.ellipse(x + r * 0.35, y + r * 0.35, r * 0.3, r * 0.2, -0.3, 0, 7); c.fill();
+        c.restore(); break;
+      case "mars": disc("#d8553e"); c.fillStyle = "#b9412d"; c.beginPath(); c.arc(x + r * 0.2, y + r * 0.1, r * 0.32, 0, 7); c.fill(); break;
+      case "venus":
+        disc("#f0d8a8"); c.fillStyle = "#fff1d2";
+        for (const q of [[-0.3, -0.1, 0.26], [0.25, 0.3, 0.22], [0.3, -0.35, 0.18]]) { c.beginPath(); c.arc(x + q[0] * r, y + q[1] * r, q[2] * r, 0, 7); c.fill(); }
+        break;
+      case "saturn":
+        ring(c, x, y, r, r * 1.85, r * 0.55, "#9c8f78", r * 0.16, true);
+        disc("#d9c9a3"); stripes(c, x, y, r, ["#c8b78f", "#e4d7b6"], 9, -0.2);
+        ring(c, x, y, r, r * 1.85, r * 0.55, "#9c8f78", r * 0.16, false);
+        ring(c, x, y, r, r * 1.5, r * 0.44, "#b3a68c", r * 0.07, false);
+        break;
+      case "jupiter":
+        disc("#b4764a"); stripes(c, x, y, r, ["#8f5a35", "#d09c70", "#a2683f"], 11, -0.08);
+        c.fillStyle = "#cf5a45"; c.beginPath(); c.ellipse(x + r * 0.28, y + r * 0.3, r * 0.3, r * 0.11, -0.1, 0, 7); c.fill(); break;
+      case "uranus":
+        c.strokeStyle = "#3f8f78"; c.lineWidth = r * 0.07; c.save(); c.translate(x, y); c.rotate(-1.15);
+        c.beginPath(); c.ellipse(0, 0, r * 1.45, r * 0.42, 0, Math.PI, Math.PI * 2); c.stroke(); c.restore();
+        disc("#5aa58f"); stripes(c, x, y, r, ["#4c9680", "#68b29b"], 7, 0.1);
+        c.save(); c.translate(x, y); c.rotate(-1.15); c.beginPath(); c.ellipse(0, 0, r * 1.45, r * 0.42, 0, 0, Math.PI); c.stroke(); c.restore();
+        break;
+      case "neptune": disc("#4f98d0"); stripes(c, x, y, r, ["#3f84bd", "#66aedd"], 7, -0.25); break;
+    }
+  }
+  function buildPlanets() {
+    planetsDirty = false;
+    pc.width = Math.round(W * dpr); pc.height = Math.round(H * dpr);
+    const c = pc.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const y0 = H - U * 0.66;
+    // làm mờ nhẹ (nếu trình duyệt hỗ trợ filter); không hỗ trợ thì chỉ giảm độ sáng
+    if ("filter" in c) c.filter = `blur(${Math.max(2, U * 0.03).toFixed(1)}px)`; else blurOk = false;
+    for (const p of PLANETS) planet(c, p, W * p.x, y0 + p.dy * U, p.r * U * 1.2);
+  }
+  function drawPlanets() {
+    if (planetsDirty) buildPlanets();
+    ctx.save();
+    ctx.globalAlpha = blurOk ? 0.24 : 0.2;
+    ctx.drawImage(pc, 0, 0, W, H);
+    ctx.restore();
+  }
+
   let phase = 0;
 
   function frame(now) {
@@ -123,11 +207,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // ---- đường bay mờ + chấm mốc cho từng ảnh ----
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
-    ctx.beginPath(); ctx.moveTo(noseX + U * 0.1, g.y); ctx.lineTo(g.goalX - g.R, g.y); ctx.stroke();
-    ctx.restore();
+    // ---- hành tinh nền (mờ) + chấm mốc cho từng ảnh ----
+    drawPlanets();
     const n = Math.max(1, cfg.n - 1);
     for (let i = 0; i < cfg.n; i++) {
       const x = g.startX + (cfg.n > 1 ? i / n : 1) * (g.goalX - g.startX);
