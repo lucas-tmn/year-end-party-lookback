@@ -7,6 +7,7 @@ thumbs/
 *.png
 *.heic
 *.mp3
+!assets/music.mp3
 __pycache__/
 !assets/*.png
 !assets/*.svg

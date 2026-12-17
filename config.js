@@ -36,7 +36,7 @@ window.CONFIG = {
   chapters: {},
 
   // File nhạc nền (đặt cạnh index.html), để trống nếu không dùng. Ví dụ: "music.mp3"
-  music: "",
+  music: "assets/music.mp3",
   musicVolume: 0.7,
 
   closingTitle: "Thank you!",

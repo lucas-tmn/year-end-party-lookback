@@ -15,6 +15,7 @@ nền thương hiệu Ashley cố định (cùng tông cam - đen với app luck
 | `assets/ship.png` | Hình phi thuyền thiết kế riêng, đã xoay ngang, nền trong suốt, thân phẳng theo dáng logo Ashley, kính buồng lái màu trắng (thay file này để đổi tàu) |
 | `assets/fonts/` | Font Montserrat (OFL) dùng chung với luckydraw, chạy offline |
 | `config.js` | Mọi thông số: nhịp chiếu, hiệu ứng, màu brand, slogan, nhạc |
+| `assets/music.mp3` | Nhạc nền (2:06, khoảng 120 BPM), phát khi bấm logo, tự giảm âm lượng khi slideshow kết thúc. Đổi nhạc: thay file này hoặc sửa `music` trong `config.js` |
 | `assets/logo.svg` | Logo Ashley (tam giác cam, vector) |
 | `photos.js` | Danh sách ảnh (hiện là ảnh demo) |
 | `prepare_photos.py` | Tạm thời: nén ảnh gốc và ghi `photos.js` (sẽ thay bằng import trong trình duyệt) |
