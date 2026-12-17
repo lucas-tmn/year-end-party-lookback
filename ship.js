@@ -102,84 +102,91 @@
   }
 
 
-  // ---- hành tinh nền: vẽ phẳng 2D, làm mờ + giảm độ sáng để tàu nổi bật; dựng sẵn một lần vào canvas phụ ----
-  // x: tỉ lệ theo chiều rộng màn hình; dy: lệch so với đường bay (đơn vị U); r: bán kính (đơn vị U)
+  // ---- hành tinh nền + dải ngân hà ----
+  // Hành tinh là ảnh trong assets/planets (nền trong suốt). Vẽ làm mờ + giảm độ sáng để tàu nổi bật; dựng sẵn một lần vào canvas phụ.
+  // x: tỉ lệ theo chiều rộng màn hình; dy: lệch so với đường bay (đơn vị U); r: bán kính (đơn vị U); rot: xoay (rad)
   const PLANETS = [
-    { kind: "mercury", x: 0.115, dy: 0.42, r: 0.075 },
-    { kind: "earth",   x: 0.175, dy: -0.52, r: 0.17 },
-    { kind: "mars",    x: 0.265, dy: 0.40, r: 0.11 },
-    { kind: "venus",   x: 0.345, dy: -0.46, r: 0.15 },
-    { kind: "saturn",  x: 0.455, dy: 0.12, r: 0.25 },
-    { kind: "jupiter", x: 0.565, dy: -0.58, r: 0.29 },
-    { kind: "uranus",  x: 0.625, dy: 0.40, r: 0.16 },
-    { kind: "neptune", x: 0.675, dy: -0.40, r: 0.12 }
+    { id: "venus",   x: 0.095, dy: 0.40,  r: 0.09, rot: 0.6 },
+    { id: "uranus",  x: 0.115, dy: -0.40, r: 0.07, rot: 0 },
+    { id: "earth",   x: 0.170, dy: -0.52, r: 0.17, rot: -0.3 },
+    { id: "moon",    x: 0.240, dy: 0.38,  r: 0.10, rot: 0.4 },
+    { id: "mars",    x: 0.295, dy: -0.38, r: 0.10, rot: 2.2 },
+    { id: "mercury", x: 0.345, dy: 0.44,  r: 0.13, rot: 0.3 },
+    { id: "saturn",  x: 0.425, dy: -0.50, r: 0.21, rot: 0, ring: true },
+    { id: "neptune", x: 0.490, dy: 0.34,  r: 0.13, rot: 0.9 },
+    { id: "jupiter", x: 0.570, dy: -0.58, r: 0.29, rot: 0.1 },
+    { id: "uranus",  x: 0.625, dy: 0.42,  r: 0.16, rot: 1.5 },
+    { id: "moon",    x: 0.665, dy: -0.40, r: 0.08, rot: 3.2 },
+    { id: "venus",   x: 0.255, dy: -0.12, r: 0.06, rot: 1.9 }
   ];
-  const pc = document.createElement("canvas");
-
-  function stripes(c, x, y, r, cols, n, tilt) {
-    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip();
-    c.translate(x, y); c.rotate(tilt);
-    for (let i = 0; i < n; i++) {
-      c.fillStyle = cols[i % cols.length];
-      const h = (2 * r) / n;
-      c.fillRect(-r * 1.2, -r + i * h, r * 2.4, h * (0.55 + 0.25 * ((i * 7) % 3) / 2));
-    }
-    c.restore();
+  const pimg = {};
+  for (const id of new Set(PLANETS.map(p => p.id))) {
+    const im = new Image(); im.onload = () => { planetsDirty = true; }; im.src = `assets/planets/${id}.png`; pimg[id] = im;
   }
-  function ring(c, x, y, r, rx, ry, col, lw, back) {
+  const pc = document.createElement("canvas");   // hành tinh (mờ)
+  const dc = document.createElement("canvas");   // bụi sao (mờ)
+  const sc = document.createElement("canvas");   // sao 4 cánh (sáng, nét)
+
+  function ring(c, x, y, rx, ry, col, lw, back) {
     c.save(); c.translate(x, y); c.rotate(-0.38);
     c.strokeStyle = col; c.lineWidth = lw;
     c.beginPath(); c.ellipse(0, 0, rx, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI); c.stroke();
     c.restore();
   }
-  function planet(c, p, x, y, r) {
-    const disc = (col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
-    switch (p.kind) {
-      case "mercury": disc("#8a5a35"); c.fillStyle = "#6f4527"; c.beginPath(); c.arc(x - r * 0.25, y - r * 0.2, r * 0.28, 0, 7); c.fill(); break;
-      case "earth":
-        disc("#3f8fd0");
-        c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip(); c.fillStyle = "#4fa56a";
-        c.beginPath(); c.ellipse(x - r * 0.25, y - r * 0.2, r * 0.42, r * 0.3, 0.5, 0, 7); c.fill();
-        c.beginPath(); c.ellipse(x + r * 0.35, y + r * 0.35, r * 0.3, r * 0.2, -0.3, 0, 7); c.fill();
-        c.restore(); break;
-      case "mars": disc("#d8553e"); c.fillStyle = "#b9412d"; c.beginPath(); c.arc(x + r * 0.2, y + r * 0.1, r * 0.32, 0, 7); c.fill(); break;
-      case "venus":
-        disc("#f0d8a8"); c.fillStyle = "#fff1d2";
-        for (const q of [[-0.3, -0.1, 0.26], [0.25, 0.3, 0.22], [0.3, -0.35, 0.18]]) { c.beginPath(); c.arc(x + q[0] * r, y + q[1] * r, q[2] * r, 0, 7); c.fill(); }
-        break;
-      case "saturn":
-        ring(c, x, y, r, r * 1.85, r * 0.55, "#9c8f78", r * 0.16, true);
-        disc("#d9c9a3"); stripes(c, x, y, r, ["#c8b78f", "#e4d7b6"], 9, -0.2);
-        ring(c, x, y, r, r * 1.85, r * 0.55, "#9c8f78", r * 0.16, false);
-        ring(c, x, y, r, r * 1.5, r * 0.44, "#b3a68c", r * 0.07, false);
-        break;
-      case "jupiter":
-        disc("#b4764a"); stripes(c, x, y, r, ["#8f5a35", "#d09c70", "#a2683f"], 11, -0.08);
-        c.fillStyle = "#cf5a45"; c.beginPath(); c.ellipse(x + r * 0.28, y + r * 0.3, r * 0.3, r * 0.11, -0.1, 0, 7); c.fill(); break;
-      case "uranus":
-        c.strokeStyle = "#3f8f78"; c.lineWidth = r * 0.07; c.save(); c.translate(x, y); c.rotate(-1.15);
-        c.beginPath(); c.ellipse(0, 0, r * 1.45, r * 0.42, 0, Math.PI, Math.PI * 2); c.stroke(); c.restore();
-        disc("#5aa58f"); stripes(c, x, y, r, ["#4c9680", "#68b29b"], 7, 0.1);
-        c.save(); c.translate(x, y); c.rotate(-1.15); c.beginPath(); c.ellipse(0, 0, r * 1.45, r * 0.42, 0, 0, Math.PI); c.stroke(); c.restore();
-        break;
-      case "neptune": disc("#4f98d0"); stripes(c, x, y, r, ["#3f84bd", "#66aedd"], 7, -0.25); break;
+  function star4(c, x, y, r) {
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * 0.28 : r;
+      c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
     }
+    c.closePath(); c.fill();
   }
   function buildPlanets() {
     planetsDirty = false;
-    pc.width = Math.round(W * dpr); pc.height = Math.round(H * dpr);
-    const c = pc.getContext("2d");
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, W, H);
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
+    pc.width = dc.width = sc.width = w; pc.height = dc.height = sc.height = h;
     const y0 = H - U * 0.66;
-    // làm mờ nhẹ (nếu trình duyệt hỗ trợ filter); không hỗ trợ thì chỉ giảm độ sáng
-    if ("filter" in c) c.filter = `blur(${Math.max(2, U * 0.03).toFixed(1)}px)`; else blurOk = false;
-    for (const p of PLANETS) planet(c, p, W * p.x, y0 + p.dy * U, p.r * U * 1.2);
+    // --- dải ngân hà: bụi sao nhiều màu tập trung quanh đường bay ---
+    const d = dc.getContext("2d"); d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if ("filter" in d) d.filter = `blur(${Math.max(1, U * 0.01).toFixed(1)}px)`;
+    let seed = 20271; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const gauss = () => (R() + R() + R() + R() - 2) / 0.58;
+    const COLS = ["#ffb347", "#ffd24a", "#4fd1c5", "#ffffff", "#7db8ff", "#ff7a5a", "#ffffff"];
+    const x0 = W * 0.02, x1 = W * 0.745;
+    for (let i = 0; i < 340; i++) {
+      const t = R(), x = x0 + t * (x1 - x0);
+      const fade = Math.min(1, t * 6, (1 - t) * 6);
+      const y = y0 + gauss() * U * 0.225;
+      if (y > H - 3) continue;
+      d.globalAlpha = (0.3 + R() * 0.6) * fade;
+      d.fillStyle = COLS[(R() * COLS.length) | 0];
+      d.beginPath(); d.arc(x, y, U * (0.006 + R() * R() * 0.028), 0, Math.PI * 2); d.fill();
+    }
+    const e = sc.getContext("2d"); e.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (let i = 0; i < 16; i++) {
+      const t = R(), x = x0 + t * (x1 - x0), y = y0 + gauss() * U * 0.195;
+      if (y > H - 12) continue;
+      e.globalAlpha = 0.85 * Math.min(1, t * 6, (1 - t) * 6);
+      e.fillStyle = i % 3 ? "#ffd24a" : "#ffffff";
+      star4(e, x, y, U * (0.035 + R() * 0.045));
+    }
+    // --- hành tinh ---
+    const c = pc.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if ("filter" in c) c.filter = `blur(${Math.max(1.5, U * 0.016).toFixed(1)}px)`; else blurOk = false;
+    for (const p of PLANETS) {
+      const im = pimg[p.id]; if (!im.naturalWidth) continue;
+      const x = W * p.x, y = y0 + p.dy * U, r = p.r * U * 1.2;
+      if (p.ring) ring(c, x, y, r * 1.85, r * 0.55, "#9c8f78", r * 0.16, true);
+      c.save(); c.translate(x, y); c.rotate(p.rot); c.drawImage(im, -r, -r, 2 * r, 2 * r); c.restore();
+      if (p.ring) { ring(c, x, y, r * 1.85, r * 0.55, "#9c8f78", r * 0.16, false); ring(c, x, y, r * 1.5, r * 0.44, "#b3a68c", r * 0.07, false); }
+    }
   }
   function drawPlanets() {
     if (planetsDirty) buildPlanets();
+    ctx.save(); ctx.globalAlpha = 0.6; ctx.drawImage(dc, 0, 0, W, H); ctx.restore();
+    ctx.drawImage(sc, 0, 0, W, H);
     ctx.save();
-    ctx.globalAlpha = blurOk ? 0.24 : 0.2;
+    ctx.globalAlpha = blurOk ? 0.42 : 0.34;
     ctx.drawImage(pc, 0, 0, W, H);
     ctx.restore();
   }
